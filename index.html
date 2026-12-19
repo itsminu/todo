@@ -1,0 +1,851 @@
+
+
+
+ᄋᄉᄆ
+
+
+godsaeng_routine_maker
+
+내보내기
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>갓생 루틴 메이커 · 감성 다이어리</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-desk: #efe9df;
+      --paper: #fcf9f2;
+      --paper-alt: #f6f0e4;
+      --ink: #3a322c;
+      --ink-muted: #7c7065;
+      --line: #e4dac9;
+      --accent: #c97b63;
+      --accent-soft: #f5e6e0;
+      --sage: #6f8f72;
+      --sage-soft: #e6efe7;
+      --butter: #e7c66b;
+      --danger: #b85d52;
+      --radius-lg: 22px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow: 0 14px 36px rgba(66, 52, 40, 0.10), 0 2px 6px rgba(66, 52, 40, 0.05);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(201, 123, 99, 0.08), transparent 40%),
+        radial-gradient(circle at 85% 90%, rgba(111, 143, 114, 0.09), transparent 45%),
+        var(--bg-desk);
+      color: var(--ink);
+      font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      display: flex;
+      justify-content: center;
+      padding: 20px 14px 48px;
+    }
+
+    .diary-shell {
+      width: 100%;
+      max-width: 480px;
+      position: relative;
+    }
+
+    /* 마스킹 테이프 장식 */
+    .tape {
+      width: 112px;
+      height: 24px;
+      background: repeating-linear-gradient(
+        -45deg,
+        rgba(231, 198, 107, 0.72),
+        rgba(231, 198, 107, 0.72) 8px,
+        rgba(244, 224, 165, 0.72) 8px,
+        rgba(244, 224, 165, 0.72) 16px
+      );
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%) rotate(-2deg);
+      border-radius: 3px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.06);
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    .diary-card {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      padding: 26px 20px 28px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* 은은한 노트 줄무늬 상단 */
+    .diary-card::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 6px;
+      background: linear-gradient(90deg, var(--accent), var(--butter), var(--sage));
+      opacity: 0.85;
+    }
+
+    header.diary-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .brand-title {
+      font-family: 'Gaegu', 'Noto Sans KR', cursive;
+      font-size: 2rem;
+      font-weight: 700;
+      line-height: 1.05;
+      margin: 0;
+      letter-spacing: -0.5px;
+      color: var(--ink);
+    }
+
+    .brand-sub {
+      margin: 4px 0 0;
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+    }
+
+    .date-controls {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--paper-alt);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 4px 6px;
+      flex-shrink: 0;
+    }
+
+    .date-controls button {
+      border: none;
+      background: transparent;
+      color: var(--ink);
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 0.95rem;
+      display: grid;
+      place-items: center;
+    }
+
+    .date-controls button:hover {
+      background: rgba(58, 50, 44, 0.08);
+    }
+
+    .date-label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 0 4px;
+      white-space: nowrap;
+    }
+
+    /* 달성률 통계 카드 */
+    .stats-box {
+      background: var(--paper-alt);
+      border: 1px dashed #d6c8b2;
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-bottom: 20px;
+    }
+
+    .stats-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 10px;
+    }
+
+    .stats-label {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .stats-rate {
+      font-family: 'Gaegu', cursive;
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--accent);
+      line-height: 1;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 12px;
+      background: #e9e0d1;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--sage), var(--accent));
+      border-radius: 999px;
+      transition: width 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .stats-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+      gap: 8px;
+    }
+
+    .cheer-badge {
+      background: var(--sage-soft);
+      color: #3f6143;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      white-space: nowrap;
+    }
+
+    /* 주간 미니 통계 */
+    .weekly-strip {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+    }
+
+    .day-pill {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 2px;
+      border-radius: var(--radius-sm);
+      background: var(--paper);
+      border: 1px solid transparent;
+      cursor: pointer;
+      font-size: 0.72rem;
+    }
+
+    .day-pill.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      font-weight: 700;
+    }
+
+    .day-bar-wrap {
+      width: 100%;
+      height: 28px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .day-bar {
+      width: 10px;
+      min-height: 4px;
+      border-radius: 999px;
+      background: var(--sage);
+      transition: height 0.25s ease;
+    }
+
+    /* 섹션 제목 */
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 20px 0 10px;
+    }
+
+    .section-title {
+      font-family: 'Gaegu', cursive;
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .section-count {
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+    }
+
+    /* 습관 추가 폼 */
+    .add-form {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .add-input {
+      flex: 1;
+      min-width: 0;
+      border: 1.5px solid var(--line);
+      background: #fffdf9;
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      font-size: 0.94rem;
+      color: var(--ink);
+      outline: none;
+    }
+
+    .add-input:focus {
+      border-color: var(--accent);
+    }
+
+    .add-btn {
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.9rem;
+      padding: 0 16px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 4px 10px rgba(201, 123, 99, 0.25);
+    }
+
+    .add-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* 습관 리스트 */
+    .habit-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .habit-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #fffdf9;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 12px 12px 12px 14px;
+      transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .habit-item.done {
+      background: var(--sage-soft);
+      border-color: #c5d8c7;
+    }
+
+    .check-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      border: 2px solid #c5b7a5;
+      background: #fff;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      color: #fff;
+      font-size: 0.95rem;
+      font-weight: 700;
+      transition: all 0.18s ease;
+    }
+
+    .habit-item.done .check-btn {
+      background: var(--sage);
+      border-color: var(--sage);
+    }
+
+    .habit-text {
+      flex: 1;
+      font-size: 0.96rem;
+      line-height: 1.35;
+      word-break: break-word;
+      cursor: pointer;
+    }
+
+    .habit-item.done .habit-text {
+      text-decoration: line-through;
+      color: var(--ink-muted);
+    }
+
+    .delete-btn {
+      border: none;
+      background: transparent;
+      color: #a99b8d;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 1.05rem;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .delete-btn:hover {
+      background: #fceae7;
+      color: var(--danger);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 26px 14px;
+      background: var(--paper-alt);
+      border-radius: var(--radius-md);
+      color: var(--ink-muted);
+      font-size: 0.9rem;
+    }
+
+    /* 오늘의 한 줄 기록 */
+    .journal-card {
+      background: #fffdf9;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 31px,
+        rgba(228, 218, 201, 0.55) 31px,
+        rgba(228, 218, 201, 0.55) 32px
+      );
+    }
+
+    .journal-textarea {
+      width: 100%;
+      min-height: 96px;
+      border: none;
+      background: transparent;
+      resize: vertical;
+      font-family: 'Gaegu', 'Noto Sans KR', cursive;
+      font-size: 1.2rem;
+      line-height: 32px;
+      color: var(--ink);
+      outline: none;
+      padding: 0;
+    }
+
+    .journal-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+      gap: 8px;
+    }
+
+    .save-status {
+      font-size: 0.78rem;
+      color: var(--sage);
+      font-weight: 600;
+      min-height: 1.1em;
+    }
+
+    .save-btn {
+      border: 1px solid var(--ink);
+      background: var(--ink);
+      color: var(--paper);
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .footer-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--line);
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+    }
+
+    .ghost-btn {
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--ink-muted);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.76rem;
+      cursor: pointer;
+    }
+
+    .ghost-btn:hover {
+      color: var(--danger);
+      border-color: #e4b6b0;
+    }
+
+    @media (max-width: 400px) {
+      .diary-card {
+        padding: 22px 15px 24px;
+      }
+      .brand-title {
+        font-size: 1.75rem;
+      }
+      .add-btn {
+        padding: 0 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="diary-shell">
+    <div class="tape" aria-hidden="true"></div>
+    <section class="diary-card" aria-label="갓생 루틴 메이커 다이어리">
+      <header class="diary-header">
+        <div>
+          <h1 class="brand-title">갓생 루틴 메이커</h1>
+          <p class="brand-sub">오늘의 작은 체크가 내일의 갓생을 만들어요</p>
+        </div>
+        <div class="date-controls">
+          <button type="button" id="prevDayBtn" aria-label="이전 날짜">‹</button>
+          <span class="date-label" id="dateLabel">오늘</span>
+          <button type="button" id="nextDayBtn" aria-label="다음 날짜">›</button>
+        </div>
+      </header>
+
+      <!-- 달성률 통계 -->
+      <section class="stats-box" aria-label="달성률 통계">
+        <div class="stats-top">
+          <span class="stats-label">오늘의 달성률</span>
+          <span class="stats-rate" id="rateText">0%</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressBar"></div>
+        </div>
+        <div class="stats-meta">
+          <span id="countText">0 / 0 완료</span>
+          <span class="cheer-badge" id="cheerBadge">시작이 반이에요 🌱</span>
+        </div>
+        <div class="weekly-strip" id="weeklyStrip" aria-label="최근 7일 달성률"></div>
+      </section>
+
+      <!-- 습관 추가 -->
+      <div class="section-head">
+        <h2 class="section-title">나만의 습관 추가하기</h2>
+        <span class="section-count" id="habitCountLabel">0개 루틴</span>
+      </div>
+      <form class="add-form" id="addHabitForm">
+        <input
+          type="text"
+          id="habitInput"
+          class="add-input"
+          placeholder="예: 물 2L 마시기, 스트레칭 10분"
+          maxlength="40"
+          autocomplete="off"
+          required
+        />
+        <button type="submit" class="add-btn">추가</button>
+      </form>
+
+      <!-- 습관 체크리스트 -->
+      <ul class="habit-list" id="habitList"></ul>
+
+      <!-- 오늘의 한 줄 기록 -->
+      <div class="section-head">
+        <h2 class="section-title">오늘의 한 줄 기록</h2>
+        <span class="section-count">자동 저장</span>
+      </div>
+      <section class="journal-card">
+        <textarea
+          id="journalInput"
+          class="journal-textarea"
+          placeholder="오늘 뿌듯했던 순간이나 나에게 해주고 싶은 말을 남겨보세요..."
+          maxlength="300"
+        ></textarea>
+        <div class="journal-footer">
+          <span class="save-status" id="saveStatus"></span>
+          <button type="button" class="save-btn" id="saveJournalBtn">기록 남기기</button>
+        </div>
+      </section>
+
+      <footer class="footer-actions">
+        <span>브라우저에 안전하게 저장됩니다</span>
+        <button type="button" class="ghost-btn" id="resetSampleBtn">기본 루틴 복원</button>
+      </footer>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = 'godsaeng_diary_v1';
+    const DEFAULT_HABITS = [
+      { id: 'h1', title: '기상 직후 물 한 잔 마시기' },
+      { id: 'h2', title: '책 10쪽 이상 읽기' },
+      { id: 'h3', title: '산책 또는 스트레칭 15분' },
+      { id: 'h4', title: '자기 전 스마트폰 30분 줄이기' }
+    ];
+
+    function toDateKey(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatKoreanDate(date) {
+      const days = ['일', '월', '화', '수', '목', '금', '토'];
+      const todayKey = toDateKey(new Date());
+      const targetKey = toDateKey(date);
+      const base = `${date.getMonth() + 1}/${date.getDate()} (${days[date.getDay()]})`;
+      return targetKey === todayKey ? `오늘 · ${base}` : base;
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          return {
+            habits: [...DEFAULT_HABITS],
+            logs: {}
+          };
+        }
+        const parsed = JSON.parse(raw);
+        return {
+          habits: Array.isArray(parsed.habits) ? parsed.habits : [...DEFAULT_HABITS],
+          logs: parsed.logs && typeof parsed.logs === 'object' ? parsed.logs : {}
+        };
+      } catch {
+        return { habits: [...DEFAULT_HABITS], logs: {} };
+      }
+    }
+
+    let state = loadState();
+    let currentDate = new Date();
+    let saveTimer = null;
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function ensureDayLog(key) {
+      if (!state.logs[key]) {
+        state.logs[key] = { checkedIds: [], journal: '' };
+      }
+      return state.logs[key];
+    }
+
+    function calcRate(key) {
+      const total = state.habits.length;
+      if (total === 0) return { done: 0, total: 0, rate: 0 };
+      const log = state.logs[key] || { checkedIds: [] };
+      const validIds = new Set(state.habits.map(h => h.id));
+      const done = log.checkedIds.filter(id => validIds.has(id)).length;
+      const rate = Math.round((done / total) * 100);
+      return { done, total, rate };
+    }
+
+    function getCheerMessage(rate, total) {
+      if (total === 0) return '습관을 추가해 보세요 ✨';
+      if (rate === 100) return '완벽한 갓생 달성! 🎉';
+      if (rate >= 75) return '거의 다 왔어요! 🔥';
+      if (rate >= 50) return '절반 돌파, 멋져요 👏';
+      if (rate > 0) return '좋은 출발이에요 🌱';
+      return '오늘도 한 걸음씩 ☁️';
+    }
+
+    function render() {
+      const key = toDateKey(currentDate);
+      const log = ensureDayLog(key);
+      const { done, total, rate } = calcRate(key);
+
+      document.getElementById('dateLabel').textContent = formatKoreanDate(currentDate);
+      document.getElementById('rateText').textContent = `${rate}%`;
+      document.getElementById('progressBar').style.width = `${rate}%`;
+      document.getElementById('countText').textContent = `${done} / ${total} 완료`;
+      document.getElementById('cheerBadge').textContent = getCheerMessage(rate, total);
+      document.getElementById('habitCountLabel').textContent = `${total}개 루틴`;
+
+      // 습관 목록 렌더
+      const listEl = document.getElementById('habitList');
+      listEl.innerHTML = '';
+
+      if (state.habits.length === 0) {
+        listEl.innerHTML = '<li class="empty-state">아직 등록된 습관이 없어요.<br/>위 입력창에서 나만의 습관을 추가해 보세요.</li>';
+      } else {
+        const checkedSet = new Set(log.checkedIds);
+        state.habits.forEach(habit => {
+          const isDone = checkedSet.has(habit.id);
+          const li = document.createElement('li');
+          li.className = `habit-item${isDone ? ' done' : ''}`;
+
+          const checkBtn = document.createElement('button');
+          checkBtn.type = 'button';
+          checkBtn.className = 'check-btn';
+          checkBtn.setAttribute('aria-label', `${habit.title} 완료 체크`);
+          checkBtn.textContent = isDone ? '✓' : '';
+          checkBtn.addEventListener('click', () => toggleHabit(habit.id));
+
+          const span = document.createElement('span');
+          span.className = 'habit-text';
+          span.textContent = habit.title;
+          span.addEventListener('click', () => toggleHabit(habit.id));
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'delete-btn';
+          delBtn.setAttribute('aria-label', `${habit.title} 삭제`);
+          delBtn.textContent = '✕';
+          delBtn.addEventListener('click', () => deleteHabit(habit.id));
+
+          li.append(checkBtn, span, delBtn);
+          listEl.appendChild(li);
+        });
+      }
+
+      // 일기 입력 동기화
+      const journalEl = document.getElementById('journalInput');
+      if (document.activeElement !== journalEl) {
+        journalEl.value = log.journal || '';
+      }
+
+      renderWeeklyStrip(key);
+    }
+
+    function renderWeeklyStrip(activeKey) {
+      const strip = document.getElementById('weeklyStrip');
+      strip.innerHTML = '';
+      const dayNames = ['일', '월', '화', '수', '목', '금', '토'];
+
+      for (let offset = -6; offset <= 0; offset++) {
+        const d = new Date(currentDate);
+        d.setDate(currentDate.getDate() + offset);
+        const k = toDateKey(d);
+        const { rate } = calcRate(k);
+
+        const pill = document.createElement('button');
+        pill.type = 'button';
+        pill.className = `day-pill${k === activeKey ? ' active' : ''}`;
+        pill.title = `${k} 달성률 ${rate}%`;
+
+        const barWrap = document.createElement('div');
+        barWrap.className = 'day-bar-wrap';
+        const bar = document.createElement('div');
+        bar.className = 'day-bar';
+        bar.style.height = `${Math.max(4, Math.round((rate / 100) * 26))}px`;
+        barWrap.appendChild(bar);
+
+        const label = document.createElement('span');
+        label.textContent = dayNames[d.getDay()];
+
+        pill.append(barWrap, label);
+        pill.addEventListener('click', () => {
+          currentDate = d;
+          render();
+        });
+        strip.appendChild(pill);
+      }
+    }
+
+    function toggleHabit(habitId) {
+      const key = toDateKey(currentDate);
+      const log = ensureDayLog(key);
+      const idx = log.checkedIds.indexOf(habitId);
+      if (idx >= 0) {
+        log.checkedIds.splice(idx, 1);
+      } else {
+        log.checkedIds.push(habitId);
+      }
+      saveState();
+      render();
+    }
+
+    function deleteHabit(habitId) {
+      state.habits = state.habits.filter(h => h.id !== habitId);
+      Object.values(state.logs).forEach(log => {
+        if (Array.isArray(log.checkedIds)) {
+          log.checkedIds = log.checkedIds.filter(id => id !== habitId);
+        }
+      });
+      saveState();
+      render();
+    }
+
+    document.getElementById('addHabitForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('habitInput');
+      const title = input.value.trim();
+      if (!title) return;
+      state.habits.push({
+        id: `h_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        title
+      });
+      input.value = '';
+      saveState();
+      render();
+    });
+
+    function showSaveStatus(msg) {
+      const el = document.getElementById('saveStatus');
+      el.textContent = msg;
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(() => {
+        el.textContent = '';
+      }, 1800);
+    }
+
+    document.getElementById('journalInput').addEventListener('input', (e) => {
+      const key = toDateKey(currentDate);
+      const log = ensureDayLog(key);
+      log.journal = e.target.value;
+      saveState();
+      showSaveStatus('자동 저장됨');
+    });
+
+    document.getElementById('saveJournalBtn').addEventListener('click', () => {
+      const key = toDateKey(currentDate);
+      const log = ensureDayLog(key);
+      log.journal = document.getElementById('journalInput').value;
+      saveState();
+      showSaveStatus('오늘의 한 줄이 저장되었어요 ✓');
+    });
+
+    document.getElementById('prevDayBtn').addEventListener('click', () => {
+      currentDate.setDate(currentDate.getDate() - 1);
+      render();
+    });
+
+    document.getElementById('nextDayBtn').addEventListener('click', () => {
+      currentDate.setDate(currentDate.getDate() + 1);
+      render();
+    });
+
+    document.getElementById('resetSampleBtn').addEventListener('click', () => {
+      if (confirm('기본 추천 습관 4개로 되돌릴까요? (기존 기록은 유지됩니다)')) {
+        state.habits = [...DEFAULT_HABITS];
+        saveState();
+        render();
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>
